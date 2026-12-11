@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCode Go — Usage Limits vs Intelligence</title>
+<style>
+  :root { --bg:#0f1115; --panel:#171b22; --panel2:#1e242e; --text:#e8ecf1; --muted:#9aa4b2;
+    --accent:#7cc4ff; --good:#7dffa8; --warn:#ffd479; --line:#2a323e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+    font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  header { padding:22px 22px 12px; max-width:1180px; margin:0 auto; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:16px; margin:26px 0 8px; }
+  p.sub { color:var(--muted); margin:4px 0 0; max-width:900px; }
+  main { max-width:1180px; margin:0 auto; padding:0 22px 60px; }
+  .grid { display:grid; gap:14px; }
+  .grid > * { min-width:0; }
+  main > * { min-width:0; }
+  @media (min-width:960px){ .grid.cols2 { grid-template-columns:1fr 1fr; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .card h2 { margin-top:0; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  label { color:var(--muted); font-size:12px; }
+  select,input[type=search] { background:var(--panel2); color:var(--text);
+    border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; }
+  button { background:#2b6cb0; color:#fff; border:0; border-radius:8px; padding:8px 12px;
+    font-size:13px; cursor:pointer; }
+  button.ghost { background:var(--panel2); border:1px solid var(--line); }
+  button:hover { filter:brightness(1.12); }
+  .pill { display:inline-block; font-size:11px; border:1px solid var(--line); color:var(--muted);
+    border-radius:999px; padding:1px 8px; margin-left:6px; }
+  .pill.free { color:#0c2; border-color:#1d4; color:var(--good); }
+  .pill.paid { color:var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th,td { text-align:right; padding:7px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child,td:first-child { text-align:left; white-space:normal; }
+  th { color:var(--muted); font-weight:600; cursor:pointer; user-select:none; }
+  th:hover { color:var(--text); }
+  td.num { font-variant-numeric:tabular-nums; }
+  .bar { height:8px; background:var(--panel2); border-radius:4px; overflow:hidden; min-width:90px; }
+  .bar > i { display:block; height:100%; background:linear-gradient(90deg,#3b82f6,#7cc4ff); }
+  .bar.iq > i { background:linear-gradient(90deg,#a855f7,#ec4899); }
+  code { background:var(--panel2); padding:2px 6px; border-radius:6px; font-size:12px; }
+  pre { background:#0b0e12; border:1px solid var(--line); border-radius:10px; padding:12px;
+    overflow:auto; font-size:12px; }
+  .muted { color:var(--muted); } .small { font-size:12px; }
+  .kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:12px 0; }
+  .kpi div { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .kpi b { font-size:18px; display:block; }
+  svg.chart { width:100%; height:auto; display:block; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; }
+  a { color:var(--accent); }
+  .warnbox { border:1px solid #5a4a1f; background:#221c0c; border-radius:10px; padding:10px 12px; }
+  footer { color:var(--muted); font-size:12px; }
+  .scrollx { overflow-x:auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>OpenCode Go — which models can you use the most? <span class="pill paid">Go $10/mo</span> <span class="pill">Go Plus $40/mo</span> <span class="pill free">free ∞ limited-time</span></h1>
+  <p class="sub">Go models share <b>one allowance</b>: 5-hour limit = 20% of monthly, weekly = 50% (resets Mon 00:00 UTC), monthly = 100%.
+  Each model's “monthly $ limit” is what the plan covers <i>if you use only that model</i> — a higher $ number means a cheaper model, i.e. <b>more requests</b>.
+  Intelligence = Artificial Analysis <b>Intelligence Index v5</b> (composite of 9 evals, 0–100, higher is smarter), max/high effort, checked 9 Dec 2026. Limits change — refresh below.</p>
+  <div class="kpi" id="kpis"></div>
+</header>
+<main>
+  <div class="card">
+    <div class="row">
+      <label>Plan <select id="plan"><option value="go">Go ($10)</option><option value="goPlus">Go Plus ($40)</option><option value="teams">Go Teams ($20/seat)</option></select></label>
+      <label>Sort <select id="sort"><option value="req">Most usable (est. requests / 5h)</option><option value="iq">Smartest (Intelligence Index)</option><option value="limit">Monthly $ limit</option><option value="value">Smart × plentiful (IQ × log req)</option><option value="name">Name</option></select></label>
+      <label>Scale <select id="scale"><option value="log">log</option><option value="linear">linear</option></select></label>
+      <label><input type="checkbox" id="hideFree"> hide ∞ freebies</label>
+      <label><input type="checkbox" id="hideNoIQ"> only models with IQ score</label>
+      <label>Search <input type="search" id="q" placeholder="kimi, deepseek, glm…"></label>
+      <button id="refresh" title="Fetch live Go catalog (CORS-enabled)">↻ Refresh live limits</button>
+      <span class="muted small" id="status"></span>
+    </div>
+  </div>
+
+  <div class="grid cols2">
+    <div class="card">
+      <h2>1 · How much can you use? — est. requests / 5 hours</h2>
+      <p class="muted small">Higher = more agentic-coding requests before the 5h window (20% of monthly $) runs out. ∞ = free for a limited time.</p>
+      <div id="chartReq"></div>
+    </div>
+    <div class="card">
+      <h2>2 · Smarts vs allowance — Intelligence Index vs monthly $ limit</h2>
+      <p class="muted small">Top-right = smart <i>and</i> cheap (high $ limit). Bubble area ∝ est. requests/5h. Hover for numbers. Dashed = median IQ of scored Go models.</p>
+      <div id="chartScatter"></div>
+      <div class="legend"><span><span class="dot" style="background:#7cc4ff"></span>Go model (scored)</span><span><span class="dot" style="background:#5b6472"></span>no AA score yet</span><span><span class="dot" style="background:#7dffa8"></span>free ∞</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3 · Monthly $ allowance by model <span class="muted small">(log-friendly; higher $ = cheaper = more usage)</span></h2>
+    <div id="chartLimit"></div>
+  </div>
+
+  <div class="card">
+    <h2>4 · Full table — limits, prices, intelligence <span class="pill" id="count"></span></h2>
+    <p class="muted small">Click a column header to sort. <code>opencode-go/&lt;id&gt;</code> is the model string for <code>opencode.json</code> / <code>/models</code>. “Value” = IQ × ln(req/5h) — a rough “smart usage” rank. † = vendor-run score, not independently verified.</p>
+    <div class="scrollx"><table id="tbl"><thead><tr>
+      <th data-k="name">Model ▾</th><th data-k="cli">CLI id</th><th data-k="limit">Monthly $</th>
+      <th data-k="req">Est req / 5h</th><th data-k="in">In $/1M</th><th data-k="out">Out $/1M</th>
+      <th data-k="iq">AA IQ v5</th><th data-k="tb">T-Bench 4.x</th><th data-k="value">Value</th>
+    </tr></thead><tbody></tbody></table></div>
+  </div>
+
+  <div class="grid cols2">
+    <div class="card">
+      <h2>Free models (outside Go)</h2>
+      <p class="muted small">From <code>opencode models</code> on this machine (9 Dec 2026). Free models have a <b>daily request limit</b> (exact number no longer published; was “200/day” until ~22 Oct 2026). When you hit a Go limit you can keep using these.</p>
+      <div class="scrollx"><table id="freetbl"><thead><tr>
+        <th>Model</th><th>Maker · country</th><th>Intelligence</th><th>Your data</th>
+      </tr></thead><tbody>
+        <tr><td><code>opencode/big-pickle</code></td><td>Unknown (stealth since Oct 2025)</td><td class="num">—</td><td>may be used to train</td></tr>
+        <tr><td><code>opencode/deepseek-v4.1-flash-free</code></td><td>DeepSeek · China</td><td class="num">AA IQ 33</td><td>zero retention</td></tr>
+        <tr><td><code>opencode/flint-40b-free</code></td><td>Recursive (Flint 1.0) · USA</td><td class="num">TB2.1 54.9 · SWE-V 74.2 (vendor)</td><td>may train · 30d</td></tr>
+        <tr><td><code>opencode/hy4-flash-free</code></td><td>Tencent · China</td><td class="num">~24 (AA read); TB4.0 19.2 (vendor)</td><td>zero retention</td></tr>
+        <tr><td><code>opencode/iceman-free</code></td><td>Unknown (Microsoft-MAI rumor unconfirmed)</td><td class="num">GSM8K-50 80% (Dracon, harness)</td><td>retained + trains</td></tr>
+        <tr><td><code>opencode/mimo-v2.6-flash-free</code></td><td>Xiaomi · China</td><td class="num">AA IQ ~27</td><td>zero retention</td></tr>
+        <tr><td><code>opencode/muse-ember-1.1-free</code></td><td>Meta · USA</td><td class="num">AA IQ 41</td><td>terms unconfirmed — treat as trains</td></tr>
+        <tr><td><code>opencode/nemotron-3.5-lightning-free</code></td><td>NVIDIA · USA</td><td class="num">AA IQ 6</td><td>trial use — no confidential data</td></tr>
+        <tr><td><code>opencode/nemotron-3.5-super-vl-free</code></td><td>NVIDIA · USA</td><td class="num">AA IQ ~14</td><td>trial use — no confidential data</td></tr>
+        <tr><td><code>opencode/seaglass-alpha-free</code></td><td>Unknown (stealth)</td><td class="num">—</td><td>retained + trains</td></tr>
+        <tr><td><code>opencode/tidepool-alpha-free</code></td><td>Unknown (stealth; disappearing from API)</td><td class="num">—</td><td>retained + trains</td></tr>
+        <tr><td><code>opencode/tinsel-alpha-free</code></td><td>Unknown (stealth; Meta guess unconfirmed)</td><td class="num">~100B est (Ziva test)</td><td>no training (per OpenCode) · limited regions</td></tr>
+        <tr><td><code>opencode-go/beam-contributor</code> <span class="pill free">Go ∞</span></td><td>Reflection · USA</td><td class="num">AA IQ 18 (vendor claims much higher)</td><td>trains · 30d · region-restricted</td></tr>
+        <tr><td><code>opencode-go/iceman-contributor-free</code> <span class="pill free">Go ∞</span></td><td>Unknown (same Iceman)</td><td class="num">as iceman-free</td><td>trains · Not ZDR</td></tr>
+        <tr><td><code>opencode-go/subq-savant-1.4-free</code> <span class="pill free">Go ∞</span></td><td>Subquadratic · USA</td><td class="num">RULER 92.6@4M · DeepSWE 66.4 · GPQA 92.4 (vendor)</td><td>no training · reviewed for misuse</td></tr>
+      </tbody></table></div>
+      <pre id="freeList"></pre>
+    </div>
+    <div class="card">
+      <h2>Refresh from the CLI / API</h2>
+      <p class="muted small">The table above ships with a snapshot, but you can re-pull live data any time (Go catalog is CORS-open):</p>
+<pre># 1. what your CLI sees
+opencode models | grep -E "opencode-go|opencode/"
+
+# 2. live Go limits + token prices (monthly_usage.go / go-plus / go-teams)
+curl -s https://opencode.ai/inference/go/v1/models | python3 -c \
+ "import json,sys; d=json.load(sys.stdin); \
+  [print(m['id'], (m.get('go') or {}).get('monthly_usage')) for m in d['data'] if m['type']=='chat']"
+
+# 3. your own current usage (5h / weekly / monthly meters)
+curl -s https://opencode.ai/inference/go/v1/usage \
+  -H "Authorization: Bearer &lt;OPENCODE_API_KEY&gt;"</pre>
+      <p class="muted small">Then press <b>↻ Refresh live limits</b> above — the page fetches (2) directly and re-renders. <span id="fetchedAt"></span></p>
+      <div class="warnbox small">Caveats: “est. requests / 5h” are OpenCode Console estimates from typical Go traffic — your mileage varies with cache hits, reasoning length and effort. Free ∞ models are limited-time and some train on prompts (see Privacy). AA scores are max-effort snapshots; effort (low/high/max) moves scores a lot.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Takeaways (Go $10, today)</h2>
+    <ul id="takeaways" class="small"></ul>
+  </div>
+
+  <footer>
+    <p>Sources (9 Dec 2026): Go limits/prices — <a href="https://opencode.ai/inference/go/v1/models">opencode.ai/inference/go/v1/models</a> + <a href="https://opencode.ai/console/go">console/go</a> (est. requests) + <a href="https://opencode.ai/docs/go">docs/go</a> (allowance rules).
+    Intelligence — Artificial Analysis <a href="https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index">Intelligence Index v5</a> model pages
+    (<a href="https://artificialanalysis.ai/models/kimi-k3-1-pro">Kimi K3.1 Pro 47</a>,
+    <a href="https://artificialanalysis.ai/models/glm-5-4">GLM-5.4 42</a>,
+    <a href="https://artificialanalysis.ai/models/muse-spark-1-3">Muse Spark 1.3 37</a>) and comparison pages; MiniMax-M4 47 per <a href="https://artificialanalysis.ai/changelog">AA changelog 4 Dec</a>; Gemini 4 Argon (high) 50, Claude Haiku 5.5 (max) 36 per <a href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5">AA Index v5 launch</a>.
+    CLI snapshot: <code>opencode models</code> v2.4.5. Not affiliated with OpenCode or Artificial Analysis.</p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+/* ---- Snapshot (9 Dec 2026). Refresh button overwrites limits/prices live. ----
+   go/goPlus/teams = monthly $ allowance if you use ONLY that model (shared pool).
+   req = OpenCode Console est. requests per 5h window (20% of monthly $).
+   iq = Artificial Analysis Intelligence Index v5 (max effort unless noted). tb = Terminal-Bench. */
+const SNAPSHOT_DATE = "9 Dec 2026";
+const DATA = [
+ // id, name, go, plus, teams, reqGo, reqPlus, in, out, iq, iqNote, tb, aaSlug, note
+ ["hy4-flash","Hy4 flash",100,200,105,60700,121000,0.07,0.281,null,"no AA page yet","19.2%†","https://benchlm.ai/compare/hy4-flash-vs-muse-spark-1-3","needs Global region · vs MS 1.3: TB4.1 11.8 vs 14.9, DeepSWE 64.6 vs 75.4, AutoBench 52.2 vs 49.4, GPQA ~92 vs 93.5 — tied overall (llm-stats 41–41)"],
+ ["deepseek-v4.1-flash","DeepSeek V4.1 Flash 1017",100,200,105,43300,86700,0.15,0.6,33,"max, v5.0.1","33.8%","deepseek-v4-1-flash-1017","needs Global region; 2x price in weekday UTC peak"],
+ ["muse-spark-1.3-contributor","Muse Spark 1.3 Contributor",60,120,65,45300,90600,0.10,0.20,37,"max, v5.0.2","33.3%","muse-spark-1-3","trains on prompts; limited regions · vs Hy4 Flash: DeepSWE 75.4 vs 64.6, TB4.1 14.9 vs 11.8, GPQA 93.5, MMMU ~87"],
+ ["muse-spark-1.2-contributor","Muse Spark 1.2 Contributor",60,120,65,45300,90600,0.10,0.20,null,"(1.3 scores 37)",null,"muse-spark-1-2","trains on prompts; limited regions"],
+ ["mimo-v2.6-flash","MiMo-V2.6-Flash",60,120,65,30100,60200,0.14,0.28,null,"",null,"mimo-v2-6-flash",""],
+ ["longcat-2.5","LongCat-2.5",60,240,65,11400,45700,0.30,1.20,null,"",null,"longcat-2-5","needs Global region"],
+ ["glm-5.3-flash","GLM-5.3-Flash",60,180,65,6320,18900,0.15,0.50,28,"max",null,"glm-5-3-flash",""],
+ ["qwen3.8-flash","Qwen3.8 Flash",30,90,35,5400,16200,0.15,0.47,null,"",null,"qwen3-8-flash",""],
+ ["qwen3.7-plus","Qwen3.7 Plus",60,180,65,4310,12900,0.40,1.60,null,"",null,"qwen3-7-plus",""],
+ ["gpt-6-luna","GPT-6 Luna",15,60,20,4230,16900,0.10,0.50,null,"",null,"gpt-6-luna",""],
+ ["minimax-m3.1-flash","MiniMax M3.1 Flash",20,80,25,3880,15500,0.15,0.60,29,"max","25.8%","minimax-m3-1-flash",""],
+ ["claude-haiku-5-5","Claude Haiku 5.5",15,60,20,3850,15400,0.10,0.50,36,"max, v5 launch","—","claude-haiku-5-5",""],
+ ["mimo-v2.6-pro","MiMo-V2.6-Pro",15,60,20,3260,13000,0.435,0.87,null,"",null,"mimo-v2-6-pro",""],
+ ["minimax-m3","MiniMax-M3",60,180,65,3210,9620,0.30,1.20,null,"",null,"minimax-m3",""],
+ ["hy4","Hy4",60,240,65,2710,10800,0.834,2.501,null,"",null,"hy4",""],
+ ["glm-5.3","GLM-5.3",200,400,205,2640,5280,1.40,4.40,32,"max, v5.0.1","41.9%","glm-5-3","highest $ allowance"],
+ ["gpt-5.6-luna","GPT-5.6 Luna",15,60,20,2050,8200,0.20,1.20,null,"",null,"gpt-5-6-luna",""],
+ ["step-5","Step 5",60,180,65,1700,5110,1.00,2.70,29,"preview","33.3%","step-5","limited-time promo"],
+ ["deepseek-v4-pro","DeepSeek V4 Pro",15,60,20,1040,4180,0.66,1.98,23,"0813 max","14.1%","deepseek-v4-pro","2x price in weekday UTC peak"],
+ ["minimax-m4","MiniMax M4",15,60,20,790,3160,0.80,3.10,47,"max, AA changelog 4 Dec",null,"minimax-m4","new"],
+ ["kimi-k3.1-pro","Kimi K3.1 Pro",60,120,65,588,1180,2.00,10.00,47,"max, v5.0.2","68.2%","kimi-k3-1-pro","top coding score"],
+ ["qwen4-max","Qwen4 Max",15,60,20,463,1850,1.50,4.50,null,"",null,"qwen4-max",""],
+ ["glm-5.4","GLM-5.4",15,60,20,198,792,1.40,4.40,42,"max, v5.0.2",null,"glm-5-4","new"],
+ ["grok-4.7","Grok 4.7",15,60,20,169,676,2.00,6.00,null,"",null,"grok-4-7","30-day retention"],
+ ["qwen3.8-max","Qwen3.8 Max",15,60,20,162,647,2.00,6.00,34,"0902 max","38.9%","qwen3-8-max",""],
+ ["gemini-4-argon","Gemini 4 Argon",15,60,20,142,566,4.00,20.00,50,"high, v5 launch",null,"gemini-4-argon","smartest, smallest allowance"],
+ ["kimi-k3","Kimi K3",15,60,20,98,392,3.00,15.00,null,"(successor K3.1 Pro: 47)","~12.6%","kimi-k3","lowest req allowance"],
+ ["beam-contributor","Beam Contributor ∞",Infinity,Infinity,Infinity,Infinity,Infinity,0,0,null,"free limited time",null,"beam-1-0","FREE · trains on prompts; region-restricted"],
+ ["iceman-contributor-free","Iceman Contributor Free ∞",Infinity,Infinity,Infinity,Infinity,Infinity,0,0,null,"free limited time",null,"iceman","FREE · trains on prompts"],
+ ["subq-savant-1.4-free","SubQ Savant 1.4 Free ∞",Infinity,Infinity,Infinity,Infinity,Infinity,0,0,null,"free limited time",null,"subq-savant-1-4","FREE · no training; reviewed for misuse"],
+];
+const FREE_MODELS = ["opencode/big-pickle","opencode/deepseek-v4.1-flash-free","opencode/flint-40b-free","opencode/hy4-flash-free","opencode/iceman-free","opencode/mimo-v2.6-flash-free","opencode/muse-ember-1.1-free (AA IQ 41 for Ember 1.1!)","opencode/nemotron-3.5-lightning-free","opencode/nemotron-3.5-super-vl-free","opencode/seaglass-alpha-free","opencode/tidepool-alpha-free","opencode/tinsel-alpha-free"];
+const state = { plan:"go", sort:"req", scale:"log", q:"", hideFree:false, hideNoIQ:false, tblSort:"req", tblDir:-1, live:false };
+
+const $ = id => document.getElementById(id);
+const fmt$ = v => v===Infinity?"∞":(v==null?"—":"$"+v);
+const fmtN = v => v===Infinity?"∞":(v==null?"—":Number(v).toLocaleString("en-US"));
+const limOf = r => state.plan==="goPlus"?r[3]:state.plan==="teams"?r[4]:r[2];
+const reqOf = r => state.plan==="goPlus"?r[6]:r[5]; // teams ~ go window; keep go est.
+function valueOf(r){ if(r[9]==null||!isFinite(r[5])||r[5]<=0) return null; return r[9]*Math.log(r[5]); }
+function rows(){
+  let q = state.q.trim().toLowerCase();
+  let out = DATA.map((r,i)=>({r,i}));
+  if(state.hideFree) out = out.filter(o=>isFinite(o.r[3]));
+  if(state.hideNoIQ) out = out.filter(o=>o.r[9]!=null);
+  if(q) out = out.filter(o=>(o.r[0]+o.r[1]+("opencode-go/"+o.r[0])).toLowerCase().includes(q));
+  const key = state.sort;
+  const val = o => key==="req"? (isFinite(o.r[5])?o.r[5]:Number.MAX_SAFE_INTEGER)
+    : key==="iq" ? (o.r[9]??-1) : key==="limit" ? (isFinite(limOf(o.r))?limOf(o.r):Number.MAX_SAFE_INTEGER)
+    : key==="value" ? (valueOf(o.r)??-1) : o.r[1].toLowerCase();
+  out.sort((a,b)=> typeof val(a)==="string" ? val(a).localeCompare(val(b)) : val(a)-val(b));
+  if(key!=="name") out.reverse();
+  return out;
+}
+
+/* ---------- KPIs + takeaways ---------- */
+function renderKPIs(){
+  const scored = DATA.filter(r=>r[9]!=null);
+  const med = scored.map(r=>r[9]).sort((a,b)=>a-b)[Math.floor(scored.length/2)];
+  const top = [...DATA].filter(r=>isFinite(r[5])).sort((a,b)=>b[5]-a[5])[0];
+  const smart = [...scored].sort((a,b)=>b[9]-a[9])[0];
+  $("kpis").innerHTML =
+    `<div><b>${DATA.filter(r=>isFinite(r[2])).length} + 3∞</b><span class="muted small">chat models on Go</span></div>`+
+    `<div><b>${smart[1]} · ${smart[9]}</b><span class="muted small">highest AA IQ${state.live?" (snapshot IQ)":""}</span></div>`+
+    `<div><b>${top[1]}</b><span class="muted small">${fmtN(top[5])} est. req / 5h — most usable</span></div>`+
+    `<div><b>$${Math.max(...DATA.filter(r=>isFinite(r[2])).map(r=>r[2]))} → $15</b><span class="muted small">monthly $ spread (13×)</span></div>`+
+    `<div><b>${SNAPSHOT_DATE}${state.live?" + live":""}</b><span class="muted small">data vintage</span></div>`;
+  $("takeaways").innerHTML = [
+    `<li><b>Use the most:</b> <code>opencode-go/hy4-flash</code> (~${fmtN(60700)} req/5h), <code>muse-spark-1.3-contributor</code> (~45k), <code>deepseek-v4.1-flash</code> (~43k), <code>mimo-v2.6-flash</code> (~30k) — all ≥$60/mo allowance. The three <b>∞ freebies</b> (Beam, Iceman, SubQ Savant) cost nothing while the promo lasts.</li>`,
+    `<li><b>Smartest verified:</b> Gemini 4 Argon (IQ 50, but only ~142 req/5h), Kimi K3.1 Pro &amp; MiniMax-M4 (IQ 47). Kimi K3.1 Pro is the proven coding pick (Terminal-Bench ~68%). GLM-5.4 (IQ 42, ~198 req/5h) is the balanced middle.</li>`,
+    `<li><b>Sweet spot:</b> sort by “Smart × plentiful” — DeepSeek V4.1 Flash (IQ 33 × 43k req) and GLM-5.3 (IQ 32 × $200 allowance) give you brains <i>and</i> volume. Claude Haiku 5.5 (IQ 36, ~3.9k req) is the best smart/small-window pick.</li>`,
+    `<li><b>Avoid for bulk:</b> Kimi K3 (~98 req/5h), Gemini 4 Argon (~142), Qwen3.8 Max (~162) — save these for hard tasks; do volume on the cheap models. Remember the pool is shared: $1.50 on a $15 model burns 10% of the month, same as $6 on a $60 model.</li>`
+  ].join("");
+  $("freeList").textContent = FREE_MODELS.join("\n") + "\n\n# + Go freebies (∞ while promo lasts):\n# opencode-go/beam-contributor\n# opencode-go/iceman-contributor-free\n# opencode-go/subq-savant-1.4-free";
+}
+
+/* ---------- charts (pure SVG) ---------- */
+function svgEl(n,attrs,parent){ const e=document.createElementNS("http://www.w3.org/2000/svg",n); for(const k in attrs)e.setAttribute(k,attrs[k]); if(parent)parent.appendChild(e); return e; }
+function renderReq(){
+  const list = rows().filter(o=>!(state.hideFree&&!isFinite(o.r[5])));
+  const W=560, rowH=22, top=8;
+  const H = top + list.length*rowH + 8;
+  const maxV = Math.max(...list.map(o=>isFinite(o.r[5])?o.r[5]:0),1);
+  const host=$("chartReq"); host.innerHTML="";
+  const svg=svgEl("svg",{viewBox:`0 0 ${W} ${H}`,class:"chart"},host);
+  list.forEach((o,idx)=>{
+    const v=o.r[5], y=top+idx*rowH;
+    const frac = !isFinite(v)?1 : state.scale==="log" ? Math.log10(v+1)/Math.log10(maxV+1) : v/maxV;
+    const bw = Math.max(2, frac*(W-250));
+    const g=svgEl("g",{},svg);
+    const t=svgEl("text",{x:0,y:y+14,"font-size":11,fill:"#dbe3ec"},g);
+    t.textContent = o.r[1].length>26?o.r[1].slice(0,25)+"…":o.r[1];
+    const r=svgEl("rect",{x:195,y:y+4,width:bw,height:12,rx:3,fill:!isFinite(v)?"#2f9e5f":(o.r[9]!=null?"#4aa3ff":"#5b6472")},g);
+    const s=svgEl("text",{x:200+bw+6,y:y+14,"font-size":11,fill:"#9aa4b2"},g);
+    s.textContent = fmtN(v);
+    const ti=document.createElementNS("http://www.w3.org/2000/svg","title"); ti.textContent=`${o.r[1]} — ${fmtN(v)} est req/5h · $${limOf(o.r)}/mo · IQ ${o.r[9]??"n/a"}`; g.appendChild(ti);
+  });
+}
+function renderScatter(){
+  const W=560,H=380,pl=46,pr=14,pt=14,pb=34;
+  const pts = rows().filter(o=>o.r[9]!=null||!state.hideNoIQ);
+  const host=$("chartScatter"); host.innerHTML="";
+  const svg=svgEl("svg",{viewBox:`0 0 ${W} ${H}`,class:"chart"},host);
+  const xs = pts.filter(o=>o.r[9]!=null).map(o=>o.r[9]);
+  const x0=Math.min(...xs,20)-2, x1=Math.max(...xs,55)+2;
+  const lims = DATA.filter(r=>isFinite(r[2])).map(r=>r[2]);
+  const l0=Math.min(...lims), l1=Math.max(...lims);
+  const X = v=> pl+(v-x0)/(x1-x0)*(W-pl-pr);
+  const Y = v=> { const a=Math.log10(l0),b=Math.log10(l1); return pt+(1-(Math.log10(v)-a)/(b-a))*(H-pt-pb); };
+  // gridlines
+  [15,20,30,60,100,200].forEach(t=>{ if(t<l0||t>l1)return;
+    svgEl("line",{x1:pl,x2:W-pr,y1:Y(t),y2:Y(t),stroke:"#232b36"},svg);
+    const g=svgEl("text",{x:4,y:Y(t)+4,"font-size":10,fill:"#9aa4b2"},svg); g.textContent="$"+t; });
+  for(let x=20;x<=60;x+=10){ const g=svgEl("text",{x:X(x),y:H-12,"font-size":10,fill:"#9aa4b2","text-anchor":"middle"},svg); g.textContent=x; }
+  const med=[...xs].sort((a,b)=>a-b)[Math.floor(xs.length/2)];
+  svgEl("line",{x1:X(med),x2:X(med),y1:pt,y2:H-pb,stroke:"#5b6472","stroke-dasharray":"4 4"},svg);
+  const reqs=pts.map(o=>isFinite(o.r[5])?o.r[5]:0); const rMax=Math.max(...reqs,1);
+  const placed=[];
+  pts.forEach(o=>{
+    if(o.r[9]==null) return;
+    const cx=X(o.r[9]), cy=Y(limOf(o.r));
+    const rad = 4+9*Math.sqrt((isFinite(o.r[5])?o.r[5]:rMax*0.02)/rMax);
+    const c=svgEl("circle",{cx,cy,r:rad.toFixed(1),fill:"#7cc4ff",opacity:.85,stroke:"#0f1115"},svg);
+    const label=o.r[1].replace(" Contributor","").replace("MiniMax","MM").replace("DeepSeek","DS").replace("Claude ","").replace("Muse ","MS ");
+    let lx=cx+rad+3, ly=cy+3, guard=0, anchor="start";
+    if(lx+label.length*5.7>W-2){ lx=cx-rad-3; anchor="end"; }
+    while(placed.some(p=>Math.abs(p[0]-lx)<110&&Math.abs(p[1]-ly)<12)&&guard++<8) ly+=12;
+    placed.push([lx,ly]);
+    const t=svgEl("text",{x:lx,y:ly,"font-size":9.5,fill:"#c6d0dd","text-anchor":anchor},svg);
+    t.textContent=label;
+    const ti=document.createElementNS("http://www.w3.org/2000/svg","title");
+    ti.textContent=`${o.r[1]} — IQ ${o.r[9]} (${o.r[10]}) · $${limOf(o.r)}/mo · ${fmtN(o.r[5])} req/5h · in $${o.r[7]}/out $${o.r[8]}/1M`; svg.appendChild(ti);
+  });
+  // free ∞ markers (no IQ) if shown
+  const ax=svgEl("text",{x:(W)/2,y:H-8,"font-size":10,fill:"#9aa4b2","text-anchor":"middle"},svg); ax.textContent="AA Intelligence Index v5 →";
+}
+function renderLimit(){
+  const list=[...rows()];
+  const W=560,rowH=22,top=8,H=top+list.length*rowH+8;
+  const host=$("chartLimit"); host.innerHTML="";
+  const svg=svgEl("svg",{viewBox:`0 0 ${W} ${H}`,class:"chart"},host);
+  const fin=list.filter(o=>isFinite(limOf(o.r))); const lMax=Math.max(...fin.map(o=>limOf(o.r)));
+  list.forEach((o,idx)=>{
+    const v=limOf(o.r), y=top+idx*rowH;
+    const frac = !isFinite(v)?1 : state.scale==="log"? Math.log10(v)/Math.log10(lMax) : v/lMax;
+    const bw=Math.max(2,frac*(W-250));
+    const g=svgEl("g",{},svg);
+    const t=svgEl("text",{x:0,y:y+14,"font-size":11,fill:"#dbe3ec"},g);
+    t.textContent=o.r[1].length>26?o.r[1].slice(0,25)+"…":o.r[1];
+    svgEl("rect",{x:195,y:y+4,width:bw,height:12,rx:3,fill:!isFinite(v)?"#2f9e5f":"#3b82f6"},g);
+    const s=svgEl("text",{x:200+bw+6,y:y+14,"font-size":11,fill:"#9aa4b2"},g); s.textContent=fmt$(v)+"/mo";
+  });
+}
+
+/* ---------- table ---------- */
+function renderTable(){
+  const tb=document.querySelector("#tbl tbody"); tb.innerHTML="";
+  let list=rows();
+  const k=state.tblSort,d=state.tblDir;
+  const val=o=> k==="name"?o.r[1] : k==="cli"?o.r[0] : k==="limit"?limOf(o.r)
+    : k==="req"?(isFinite(o.r[5])?o.r[5]:1e15) : k==="in"?o.r[7] : k==="out"?o.r[8]
+    : k==="iq"?(o.r[9]??-1) : k==="tb"?o.r[11]||"" : (valueOf(o.r)??-1);
+  list=[...list].sort((a,b)=>{ const x=val(a),y=val(b);
+    if(typeof x==="string")return d*x.localeCompare(y); return d*(x-y); });
+  $("count").textContent=list.length+" models";
+  for(const o of list){
+    const r=o.r, tr=document.createElement("tr");
+    const maxReq=60700, maxIQ=50;
+    const aa=r[12]?(r[12].startsWith("http")?r[12]:`https://artificialanalysis.ai/models/${r[12]}`):"https://artificialanalysis.ai/models";
+    const aaLabel=r[12]&&r[12].startsWith("http")?"compare ↗":"AA ↗";
+    tr.innerHTML =
+     `<td><b>${r[1]}</b>${!isFinite(r[2])?'<span class="pill free">FREE ∞</span>':""}${r[13]?`<div class="muted small">${r[13]}</div>`:""}</td>`+
+     `<td><code>opencode-go/${r[0]}</code></td>`+
+     `<td class="num">${fmt$(limOf(r))}<div class="muted small">+${fmt$(state.plan==="goPlus"?r[3]:r[4])} ${state.plan==="go"?"Plus":""}</div></td>`+
+     `<td class="num">${fmtN(reqOf(r))}<div class="bar"><i style="width:${isFinite(r[5])?Math.max(3,100*Math.log10(r[5]+1)/Math.log10(maxReq+1)):100}%"></i></div></td>`+
+     `<td class="num">$${r[7]}</td><td class="num">$${r[8]}</td>`+
+     `<td class="num">${r[9]??"—"}<div class="bar iq"><i style="width:${r[9]?Math.max(4,100*r[9]/maxIQ):0}%"></i></div><div class="muted small"><a href="${aa}" target="_blank" rel="noopener">${aaLabel}</a>${r[10]?" "+r[10]:""}</div></td>`+
+     `<td class="num">${r[11]??"—"}</td>`+
+     `<td class="num">${valueOf(r)!=null?valueOf(r).toFixed(0):"—"}</td>`;
+    tb.appendChild(tr);
+  }
+}
+function renderAll(){ renderKPIs(); renderReq(); renderScatter(); renderLimit(); renderTable(); }
+
+/* ---------- events ---------- */
+$("plan").onchange=e=>{state.plan=e.target.value;renderAll();};
+$("sort").onchange=e=>{state.sort=e.target.value;renderAll();};
+$("scale").onchange=e=>{state.scale=e.target.value;renderAll();};
+$("q").oninput=e=>{state.q=e.target.value;renderAll();};
+$("hideFree").onchange=e=>{state.hideFree=e.target.checked;renderAll();};
+$("hideNoIQ").onchange=e=>{state.hideNoIQ=e.target.checked;renderAll();};
+document.querySelectorAll("#tbl th").forEach(th=>th.onclick=()=>{
+  const k=th.dataset.k; if(state.tblSort===k)state.tblDir*=-1; else{state.tblSort=k;state.tblDir=(k==="name"||k==="cli")?1:-1;} renderTable();
+});
+$("refresh").onclick=async()=>{
+  $("status").textContent="fetching live catalog…";
+  try{
+    const res=await fetch("https://opencode.ai/inference/go/v1/models");
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const j=await res.json();
+    let n=0;
+    for(const m of j.data){
+      const row=DATA.find(r=>r[0]===m.id); if(!row)continue;
+      const mu=(m.go||{}).monthly_usage||{};
+      if(mu.go)row[2]=mu.go; if(mu["go-plus"])row[3]=mu["go-plus"]; if(mu["go-teams"])row[4]=mu["go-teams"];
+      const c=(m.cost||{}).text||{};
+      if(c.input&&c.input.price!=null)row[7]=c.input.price;
+      if(c.output&&c.output.price!=null)row[8]=c.output.price;
+      if(m.name)row[1]=m.name+(row[1].includes("∞")?" ∞":"");
+      n++;
+    }
+    state.live=true; $("status").textContent=`live OK — updated ${n} models`;
+    $("fetchedAt").textContent=`Live catalog pulled just now (${n} models matched).`;
+    renderAll();
+  }catch(err){ $("status").textContent="live fetch failed ("+err.message+") — showing snapshot"; }
+};
+renderAll();
+</script>
+</body>
+</html>
