@@ -19,8 +19,8 @@ Freshness-only updates do not need a PR and do not need to ask first: commit dir
 
 ## How to refresh
 
-1. `opencode models | grep -E "opencode-go|opencode/" | sort`
-2. `curl -s https://opencode.ai/inference/go/v1/models -o /tmp/go-models.json` and compare `monthly_usage` + `cost.text` against `index.html` DATA.
+1. Run the helper: `./refresh-opencode-go.sh /tmp/opencode-refresh`. It writes `opencode-models.txt` (full `opencode models` output), `opencode-model-ids.txt` (filtered `opencode-go|opencode/` ids), and `go-models.json` (live Go catalog), then prints each chat model sorted by Go monthly usage with `go / plus / in / out` prices. Manual equivalent is `opencode models | grep -E "opencode-go|opencode/" | sort` plus `curl -s https://opencode.ai/inference/go/v1/models`.
+2. Compare the script output (`monthly_usage` + `cost.text`) against `index.html` DATA.
 3. Update both files together:
    - `COMPARISON.md`: snapshot date, all three tables, agent rules, sources/CLI version.
    - `index.html`: `SNAPSHOT_DATE`, `DATA`, free table + `FREE_MODELS`, KPIs/takeaways/footer, header date.
