@@ -63,7 +63,8 @@
   <h1>OpenCode Go — which models can you use the most? <span class="pill paid">Go $10/mo</span> <span class="pill">Go Plus $40/mo</span> <span class="pill free">free ∞ limited-time</span></h1>
   <p class="sub">Go models share <b>one allowance</b>: 5-hour limit = 20% of monthly, weekly = 50% (resets Mon 00:00 UTC), monthly = 100%.
   Each model's “monthly $ limit” is what the plan covers <i>if you use only that model</i> — a higher $ number means a cheaper model, i.e. <b>more requests</b>.
-  Intelligence = Artificial Analysis <b>Intelligence Index v5</b> (composite of 9 evals, 0–100, higher is smarter), max/high effort, checked 9 Dec 2026. Limits change — refresh below.</p>
+  Intelligence = Artificial Analysis <b>Intelligence Index v5</b> (composite of 9 evals, 0–100, higher is smarter), max/high effort, checked 11 Dec 2026. Limits change — refresh below.
+  On a Go-only plan you can still use the <b>free <code>opencode/</code> models</b> below — they sit outside the Go allowance but are rate-limited.</p>
   <div class="kpi" id="kpis"></div>
 </header>
 <main>
@@ -111,14 +112,14 @@
 
   <div class="grid cols2">
     <div class="card">
-      <h2>Free models (outside Go)</h2>
-      <p class="muted small">From <code>opencode models</code> on this machine (9 Dec 2026). Free models have a <b>daily request limit</b> (exact number no longer published; was “200/day” until ~22 Oct 2026). When you hit a Go limit you can keep using these.</p>
+      <h2>Free models (opencode plan — usable on Go-only, rate-limited)</h2>
+      <p class="muted small">From <code>opencode models</code> v2.5.1 on this machine (11 Dec 2026) + <code>/inference/v1/models</code> check. Free <code>opencode/</code> models sit <b>outside</b> the Go allowance, so a Go-only subscription can still use them — expect a <b>daily request limit + tighter rate limits</b> (exact number no longer published; was “200/day” until ~22 Oct 2026). When you hit a Go limit you can keep working on these. The four <b>Go ∞</b> rows are free inside the Go plan while the promo lasts.</p>
       <div class="scrollx"><table id="freetbl"><thead><tr>
         <th>Model</th><th>Maker · country</th><th>Intelligence</th><th>Your data</th>
       </tr></thead><tbody>
         <tr><td><code>opencode/big-pickle</code></td><td>Unknown (stealth since Oct 2025)</td><td class="num">—</td><td>may be used to train</td></tr>
         <tr><td><code>opencode/deepseek-v4.1-flash-free</code></td><td>DeepSeek · China</td><td class="num">AA IQ 33</td><td>zero retention</td></tr>
-        <tr><td><code>opencode/flint-40b-free</code></td><td>Recursive (Flint 1.0) · USA</td><td class="num">TB2.1 54.9 · SWE-V 74.2 (vendor)</td><td>may train · 30d</td></tr>
+        <tr><td><code>opencode/flint-v1.1-free</code></td><td>Recursive (Flint 1.1) · USA</td><td class="num">TB2.1 54.9 · SWE-V 74.2 (vendor, 1.0)</td><td>may train · 30d</td></tr>
         <tr><td><code>opencode/hy4-flash-free</code></td><td>Tencent · China</td><td class="num">~24 (AA read); TB4.0 19.2 (vendor)</td><td>zero retention</td></tr>
         <tr><td><code>opencode/iceman-free</code></td><td>Unknown (Microsoft-MAI rumor unconfirmed)</td><td class="num">GSM8K-50 80% (Dracon, harness)</td><td>retained + trains</td></tr>
         <tr><td><code>opencode/mimo-v2.6-flash-free</code></td><td>Xiaomi · China</td><td class="num">AA IQ ~27</td><td>zero retention</td></tr>
@@ -126,11 +127,12 @@
         <tr><td><code>opencode/nemotron-3.5-lightning-free</code></td><td>NVIDIA · USA</td><td class="num">AA IQ 6</td><td>trial use — no confidential data</td></tr>
         <tr><td><code>opencode/nemotron-3.5-super-vl-free</code></td><td>NVIDIA · USA</td><td class="num">AA IQ ~14</td><td>trial use — no confidential data</td></tr>
         <tr><td><code>opencode/seaglass-alpha-free</code></td><td>Unknown (stealth)</td><td class="num">—</td><td>retained + trains</td></tr>
-        <tr><td><code>opencode/tidepool-alpha-free</code></td><td>Unknown (stealth; disappearing from API)</td><td class="num">—</td><td>retained + trains</td></tr>
-        <tr><td><code>opencode/tinsel-alpha-free</code></td><td>Unknown (stealth; Meta guess unconfirmed)</td><td class="num">~100B est (Ziva test)</td><td>no training (per OpenCode) · limited regions</td></tr>
+        <tr><td><code>opencode/tidepool-alpha-free</code></td><td>Unknown (stealth; in CLI 11 Dec, missing from API — disappearing)</td><td class="num">—</td><td>retained + trains</td></tr>
+        <tr><td colspan="4" class="muted small">+ <code>opencode/jev-1.13-free</code> in API but not in CLI <code>opencode models</code> v2.5.1 (11 Dec) — Jev decision model, check before using. Retired: <code>opencode/tinsel-alpha-free</code> (in 9 Dec snapshot, gone 11 Dec) and <code>opencode/flint-40b-free</code> → renamed to <code>flint-v1.1-free</code>.</td></tr>
         <tr><td><code>opencode-go/beam-contributor</code> <span class="pill free">Go ∞</span></td><td>Reflection · USA</td><td class="num">AA IQ 18 (vendor claims much higher)</td><td>trains · 30d · region-restricted</td></tr>
         <tr><td><code>opencode-go/iceman-contributor-free</code> <span class="pill free">Go ∞</span></td><td>Unknown (same Iceman)</td><td class="num">as iceman-free</td><td>trains · Not ZDR</td></tr>
         <tr><td><code>opencode-go/subq-savant-1.4-free</code> <span class="pill free">Go ∞</span></td><td>Subquadratic · USA</td><td class="num">RULER 92.6@4M · DeepSWE 66.4 · GPQA 92.4 (vendor)</td><td>no training · reviewed for misuse</td></tr>
+        <tr><td><code>opencode-go/muse-ember-1.1-free</code> <span class="pill free">Go ∞</span></td><td>Meta · USA</td><td class="num">AA IQ 41 (same base as opencode/)</td><td>no training per Go catalog · limited regions</td></tr>
       </tbody></table></div>
       <pre id="freeList"></pre>
     </div>
@@ -159,22 +161,23 @@ curl -s https://opencode.ai/inference/go/v1/usage \
   </div>
 
   <footer>
-    <p>Sources (9 Dec 2026): Go limits/prices — <a href="https://opencode.ai/inference/go/v1/models">opencode.ai/inference/go/v1/models</a> + <a href="https://opencode.ai/console/go">console/go</a> (est. requests) + <a href="https://opencode.ai/docs/go">docs/go</a> (allowance rules).
+    <p>Sources (11 Dec 2026): Go limits/prices — <a href="https://opencode.ai/inference/go/v1/models">opencode.ai/inference/go/v1/models</a> + <a href="https://opencode.ai/console/go">console/go</a> (est. requests) + <a href="https://opencode.ai/docs/go">docs/go</a> (allowance rules).
+    Free <code>opencode/</code> list — <code>opencode models</code> v2.5.1 + <code>/inference/v1/models</code> (tidepool in CLI only, jev-1.13-free in API only, 11 Dec).
     Intelligence — Artificial Analysis <a href="https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index">Intelligence Index v5</a> model pages
     (<a href="https://artificialanalysis.ai/models/kimi-k3-1-pro">Kimi K3.1 Pro 47</a>,
     <a href="https://artificialanalysis.ai/models/glm-5-4">GLM-5.4 42</a>,
     <a href="https://artificialanalysis.ai/models/muse-spark-1-3">Muse Spark 1.3 37</a>) and comparison pages; MiniMax-M4 47 per <a href="https://artificialanalysis.ai/changelog">AA changelog 4 Dec</a>; Gemini 4 Argon (high) 50, Claude Haiku 5.5 (max) 36 per <a href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5">AA Index v5 launch</a>.
-    CLI snapshot: <code>opencode models</code> v2.4.5. Not affiliated with OpenCode or Artificial Analysis.</p>
+    CLI snapshot: <code>opencode models</code> v2.5.1. Not affiliated with OpenCode or Artificial Analysis.</p>
   </footer>
 </main>
 
 <script>
 "use strict";
-/* ---- Snapshot (9 Dec 2026). Refresh button overwrites limits/prices live. ----
+/* ---- Snapshot (11 Dec 2026). Refresh button overwrites limits/prices live. ----
    go/goPlus/teams = monthly $ allowance if you use ONLY that model (shared pool).
    req = OpenCode Console est. requests per 5h window (20% of monthly $).
    iq = Artificial Analysis Intelligence Index v5 (max effort unless noted). tb = Terminal-Bench. */
-const SNAPSHOT_DATE = "9 Dec 2026";
+const SNAPSHOT_DATE = "11 Dec 2026";
 const DATA = [
  // id, name, go, plus, teams, reqGo, reqPlus, in, out, iq, iqNote, tb, aaSlug, note
  ["hy4-flash","Hy4 flash",100,200,105,60700,121000,0.07,0.281,null,"no AA page yet","19.2%†","https://benchlm.ai/compare/hy4-flash-vs-muse-spark-1-3","needs Global region · vs MS 1.3: TB4.1 11.8 vs 14.9, DeepSWE 64.6 vs 75.4, AutoBench 52.2 vs 49.4, GPQA ~92 vs 93.5 — tied overall (llm-stats 41–41)"],
@@ -207,8 +210,9 @@ const DATA = [
  ["beam-contributor","Beam Contributor ∞",Infinity,Infinity,Infinity,Infinity,Infinity,0,0,null,"free limited time",null,"beam-1-0","FREE · trains on prompts; region-restricted"],
  ["iceman-contributor-free","Iceman Contributor Free ∞",Infinity,Infinity,Infinity,Infinity,Infinity,0,0,null,"free limited time",null,"iceman","FREE · trains on prompts"],
  ["subq-savant-1.4-free","SubQ Savant 1.4 Free ∞",Infinity,Infinity,Infinity,Infinity,Infinity,0,0,null,"free limited time",null,"subq-savant-1-4","FREE · no training; reviewed for misuse"],
+ ["muse-ember-1.1-free","Muse Ember 1.1 Free ∞",Infinity,Infinity,Infinity,Infinity,Infinity,0,0,41,"max (same base as opencode/ free)",null,"muse-ember-1-1","FREE · no training per Go catalog; limited regions · added 11 Dec"],
 ];
-const FREE_MODELS = ["opencode/big-pickle","opencode/deepseek-v4.1-flash-free","opencode/flint-40b-free","opencode/hy4-flash-free","opencode/iceman-free","opencode/mimo-v2.6-flash-free","opencode/muse-ember-1.1-free (AA IQ 41 for Ember 1.1!)","opencode/nemotron-3.5-lightning-free","opencode/nemotron-3.5-super-vl-free","opencode/seaglass-alpha-free","opencode/tidepool-alpha-free","opencode/tinsel-alpha-free"];
+const FREE_MODELS = ["opencode/big-pickle","opencode/deepseek-v4.1-flash-free","opencode/flint-v1.1-free","opencode/hy4-flash-free","opencode/iceman-free","opencode/mimo-v2.6-flash-free","opencode/muse-ember-1.1-free (AA IQ 41!)","opencode/nemotron-3.5-lightning-free","opencode/nemotron-3.5-super-vl-free","opencode/seaglass-alpha-free","opencode/subq-savant-1.4-free","opencode/tidepool-alpha-free"];
 const state = { plan:"go", sort:"req", scale:"log", q:"", hideFree:false, hideNoIQ:false, tblSort:"req", tblDir:-1, live:false };
 
 const $ = id => document.getElementById(id);
@@ -239,18 +243,19 @@ function renderKPIs(){
   const top = [...DATA].filter(r=>isFinite(r[5])).sort((a,b)=>b[5]-a[5])[0];
   const smart = [...scored].sort((a,b)=>b[9]-a[9])[0];
   $("kpis").innerHTML =
-    `<div><b>${DATA.filter(r=>isFinite(r[2])).length} + 3∞</b><span class="muted small">chat models on Go</span></div>`+
+    `<div><b>${DATA.filter(r=>isFinite(r[2])).length} + 4∞</b><span class="muted small">chat models on Go</span></div>`+
     `<div><b>${smart[1]} · ${smart[9]}</b><span class="muted small">highest AA IQ${state.live?" (snapshot IQ)":""}</span></div>`+
     `<div><b>${top[1]}</b><span class="muted small">${fmtN(top[5])} est. req / 5h — most usable</span></div>`+
     `<div><b>$${Math.max(...DATA.filter(r=>isFinite(r[2])).map(r=>r[2]))} → $15</b><span class="muted small">monthly $ spread (13×)</span></div>`+
     `<div><b>${SNAPSHOT_DATE}${state.live?" + live":""}</b><span class="muted small">data vintage</span></div>`;
   $("takeaways").innerHTML = [
-    `<li><b>Use the most:</b> <code>opencode-go/hy4-flash</code> (~${fmtN(60700)} req/5h), <code>muse-spark-1.3-contributor</code> (~45k), <code>deepseek-v4.1-flash</code> (~43k), <code>mimo-v2.6-flash</code> (~30k) — all ≥$60/mo allowance. The three <b>∞ freebies</b> (Beam, Iceman, SubQ Savant) cost nothing while the promo lasts.</li>`,
+    `<li><b>Use the most:</b> <code>opencode-go/hy4-flash</code> (~${fmtN(60700)} req/5h), <code>muse-spark-1.3-contributor</code> (~45k), <code>deepseek-v4.1-flash</code> (~43k), <code>mimo-v2.6-flash</code> (~30k) — all ≥$60/mo allowance. The four <b>∞ freebies</b> (Beam, Iceman, SubQ Savant, Muse Ember 1.1) cost nothing while the promo lasts.</li>`,
     `<li><b>Smartest verified:</b> Gemini 4 Argon (IQ 50, but only ~142 req/5h), Kimi K3.1 Pro &amp; MiniMax-M4 (IQ 47). Kimi K3.1 Pro is the proven coding pick (Terminal-Bench ~68%). GLM-5.4 (IQ 42, ~198 req/5h) is the balanced middle.</li>`,
     `<li><b>Sweet spot:</b> sort by “Smart × plentiful” — DeepSeek V4.1 Flash (IQ 33 × 43k req) and GLM-5.3 (IQ 32 × $200 allowance) give you brains <i>and</i> volume. Claude Haiku 5.5 (IQ 36, ~3.9k req) is the best smart/small-window pick.</li>`,
-    `<li><b>Avoid for bulk:</b> Kimi K3 (~98 req/5h), Gemini 4 Argon (~142), Qwen3.8 Max (~162) — save these for hard tasks; do volume on the cheap models. Remember the pool is shared: $1.50 on a $15 model burns 10% of the month, same as $6 on a $60 model.</li>`
+    `<li><b>Avoid for bulk:</b> Kimi K3 (~98 req/5h), Gemini 4 Argon (~142), Qwen3.8 Max (~162) — save these for hard tasks; do volume on the cheap models. Remember the pool is shared: $1.50 on a $15 model burns 10% of the month, same as $6 on a $60 model.</li>`+
+    `<li><b>Go-only fallback:</b> the 12 <code>opencode/</code> free models below still work on a Go-only plan (outside the Go allowance) but are rate-limited — best bets are <code>opencode/muse-ember-1.1-free</code> (AA IQ 41), <code>opencode/deepseek-v4.1-flash-free</code> (AA IQ 33), and <code>opencode/mimo-v2.6-flash-free</code> (~27). Use them when the 5h Go window is exhausted.</li>`
   ].join("");
-  $("freeList").textContent = FREE_MODELS.join("\n") + "\n\n# + Go freebies (∞ while promo lasts):\n# opencode-go/beam-contributor\n# opencode-go/iceman-contributor-free\n# opencode-go/subq-savant-1.4-free";
+  $("freeList").textContent = FREE_MODELS.join("\n") + "\n\n# + Go freebies (∞ while promo lasts):\n# opencode-go/beam-contributor\n# opencode-go/iceman-contributor-free\n# opencode-go/subq-savant-1.4-free\n# opencode-go/muse-ember-1.1-free";
 }
 
 /* ---------- charts (pure SVG) ---------- */
